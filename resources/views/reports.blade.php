@@ -109,6 +109,21 @@
             color: #555;
         }
 
+        .error-message {
+            background: #fee;
+            border-left: 4px solid #f44;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #c33;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
         @media (max-width: 600px) {
             .container {
                 padding: 30px 20px;
@@ -153,7 +168,55 @@
                 <span class="icon">📥</span>
                 Exportar a Excel
             </button>
+
+            <div class="error-message" id="errorMessage">
+                ⚠️ La fecha de inicio no puede ser mayor a la fecha de fin.
+            </div>
         </form>
     </div>
+
+    <script>
+        const startDateInput = document.getElementById('startDate');
+        const endDateInput = document.getElementById('endDate');
+        const form = document.querySelector('form');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Cuando cambia la fecha de inicio, actualiza el mínimo de la fecha de fin
+        startDateInput.addEventListener('change', function() {
+            endDateInput.min = this.value;
+            validateDates();
+        });
+
+        // Cuando cambia la fecha de fin, actualiza el máximo de la fecha de inicio
+        endDateInput.addEventListener('change', function() {
+            startDateInput.max = this.value;
+            validateDates();
+        });
+
+        // Validar fechas
+        function validateDates() {
+            const startDate = new Date(startDateInput.value);
+            const endDate = new Date(endDateInput.value);
+
+            if (startDate > endDate) {
+                errorMessage.classList.add('show');
+                return false;
+            } else {
+                errorMessage.classList.remove('show');
+                return true;
+            }
+        }
+
+        // Validar antes de enviar el formulario
+        form.addEventListener('submit', function(e) {
+            if (!validateDates()) {
+                e.preventDefault();
+            }
+        });
+
+        // Establecer valores iniciales
+        endDateInput.min = startDateInput.value;
+        startDateInput.max = endDateInput.value;
+    </script>
 </body>
 </html>

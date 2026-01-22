@@ -194,4 +194,41 @@ class SubscriptionReportControllerTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    /** @test */
+    public function it_validates_start_date_must_be_before_or_equal_to_end_date()
+    {
+        $response = $this->post('/reports/export', [
+            'startDate' => Carbon::now()->format('Y-m-d'),
+            'endDate' => Carbon::now()->subDays(5)->format('Y-m-d'),
+        ]);
+
+        $response->assertSessionHasErrors('endDate');
+    }
+
+    /** @test */
+    public function it_accepts_valid_date_range()
+    {
+        $response = $this->post('/reports/export', [
+            'startDate' => Carbon::now()->subDays(5)->format('Y-m-d'),
+            'endDate' => Carbon::now()->format('Y-m-d'),
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertDownload('reportes_deudas.xlsx');
+    }
+
+    /** @test */
+    public function it_accepts_same_start_and_end_date()
+    {
+        $today = Carbon::now()->format('Y-m-d');
+        
+        $response = $this->post('/reports/export', [
+            'startDate' => $today,
+            'endDate' => $today,
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertDownload('reportes_deudas.xlsx');
+    }
 }

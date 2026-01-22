@@ -11,6 +11,13 @@ class SubscriptionReportController extends Controller
 {
     public function getCreditReports(Request $request)
     {
+        $validated = $request->validate([
+            'startDate' => 'nullable|date',
+            'endDate' => 'nullable|date|after_or_equal:startDate',
+        ], [
+            'endDate.after_or_equal' => 'La fecha de fin debe ser igual o posterior a la fecha de inicio.'
+        ]);
+
         $startDate = $request->input('startDate');
         $endDate = $request->input('endDate');
 
